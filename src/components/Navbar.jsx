@@ -51,8 +51,9 @@ export default function Navbar() {
         {/* CTA */}
         <div className="hidden lg:flex items-center gap-3">
           <a
-            href="/resume.pdf"
-            download
+            href="https://drive.google.com/uc?export=download&id=1f0i8TLgrqoblb7xhM2bvPUlt6NKYB668"
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-dark to-indigo text-white text-sm font-medium hover:opacity-90 transition-opacity"
           >
             <Download size={14} />
@@ -91,8 +92,9 @@ export default function Navbar() {
               ))}
               <li>
                 <a
-                  href="/resume.pdf"
-                  download
+                  href="https://drive.google.com/uc?export=download&id=1f0i8TLgrqoblb7xhM2bvPUlt6NKYB668"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-dark to-indigo text-white text-sm font-medium w-fit"
                 >
                   <Download size={14} /> Download Resume

@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Mail, ArrowRight, MapPin, Download } from 'lucide-react';
 import ParticleCanvas from './ParticleCanvas';
 import { GithubIcon, LinkedinIcon, LeetcodeIcon } from './BrandIcons';
+import ankitPhoto from '/ankit.png';
 
 const fadeLeft = (delay = 0) => ({
   initial: { opacity: 0, x: -40 },
@@ -101,8 +102,9 @@ export default function Hero() {
               Explore Projects <ArrowRight size={15} />
             </button>
             <a
-              href="/resume.pdf"
-              download
+              href="https://drive.google.com/uc?export=download&id=1f0i8TLgrqoblb7xhM2bvPUlt6NKYB668"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-2 px-6 py-3 rounded-xl border border-white/15 text-gray-300 font-semibold text-sm hover:border-cyan/40 hover:text-cyan hover:scale-105 transition-all duration-200"
             >
               <Download size={15} /> Resume
@@ -149,14 +151,9 @@ export default function Hero() {
             {/* Photo frame */}
             <div className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full overflow-hidden border-2 border-cyan/30">
               <img
-                src="/ankit.png"
+                src={ankitPhoto}
                 alt="Ankit Kumar Jha"
                 className="w-full h-full object-cover object-top"
-                onError={(e) => {
-                  // Fallback avatar if image not found
-                  e.target.style.display = 'none';
-                  e.target.parentElement.classList.add('photo-fallback');
-                }}
               />
               {/* Subtle overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-obsidian/30 via-transparent to-transparent" />

@@ -1,20 +1,25 @@
-import { useState } from 'react';
-import { Mail, Phone, MapPin, Copy, Check, Send } from 'lucide-react';
+import { useState, useRef } from 'react';
+import emailjs from '@emailjs/browser';
+import { Mail, Phone, MapPin, Copy, Check, Send, Loader2, AlertCircle } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, LeetcodeIcon } from './BrandIcons';
 import Reveal from './Reveal';
 import SectionHeading from './SectionHeading';
 
+// ─── Replace these 3 values with your EmailJS credentials ───────────
+const EMAILJS_SERVICE_ID  = 'service_7wrfslz';
+const EMAILJS_TEMPLATE_ID = 'template_1spm4z4';
+const EMAILJS_PUBLIC_KEY  = 'rGHHXpOBafUE4xDmS';
+// ────────────────────────────────────────────────────────────────────
+
 function CopyField({ icon: Icon, label, value }) {
   const [copied, setCopied] = useState(false);
-
   const copy = () => {
     navigator.clipboard.writeText(value);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-
   return (
-    <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/8 group hover:border-cyan/25 transition-all duration-200">
+    <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/8 hover:border-cyan/25 transition-all duration-200">
       <div className="flex items-center gap-3">
         <Icon size={16} className="text-cyan shrink-0" />
         <div>
@@ -34,14 +39,29 @@ function CopyField({ icon: Icon, label, value }) {
 }
 
 export default function Contact() {
+  const formRef = useRef(null);
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle | loading | success | error
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSent(true);
-    setTimeout(() => setSent(false), 3000);
-    setForm({ name: '', email: '', message: '' });
+    setStatus('loading');
+
+    try {
+      await emailjs.sendForm(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        formRef.current,
+        { publicKey: EMAILJS_PUBLIC_KEY }
+      );
+      setStatus('success');
+      setForm({ name: '', email: '', message: '' });
+      setTimeout(() => setStatus('idle'), 4000);
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 4000);
+    }
   };
 
   return (
@@ -74,28 +94,16 @@ export default function Contact() {
             </div>
 
             <div className="flex gap-3 pt-2 border-t border-white/5 flex-wrap">
-              <a
-                href="https://github.com/Ank1509"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-400 hover:text-cyan hover:border-cyan/30 text-sm transition-all duration-200"
-              >
+              <a href="https://github.com/Ank1509" target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-400 hover:text-cyan hover:border-cyan/30 text-sm transition-all duration-200">
                 <GithubIcon size={15} /> GitHub
               </a>
-              <a
-                href="https://www.linkedin.com/in/ankit-jha-97707b244/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-400 hover:text-cyan hover:border-cyan/30 text-sm transition-all duration-200"
-              >
+              <a href="https://www.linkedin.com/in/ankit-jha-97707b244/" target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-400 hover:text-cyan hover:border-cyan/30 text-sm transition-all duration-200">
                 <LinkedinIcon size={15} /> LinkedIn
               </a>
-              <a
-                href="https://leetcode.com/u/Ankit0915/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-400 hover:text-cyan hover:border-cyan/30 text-sm transition-all duration-200"
-              >
+              <a href="https://leetcode.com/u/Ankit0915/" target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-400 hover:text-cyan hover:border-cyan/30 text-sm transition-all duration-200">
                 <LeetcodeIcon size={15} /> LeetCode
               </a>
             </div>
@@ -105,6 +113,7 @@ export default function Contact() {
         {/* Contact form */}
         <Reveal delay={0.15}>
           <form
+            ref={formRef}
             onSubmit={handleSubmit}
             className="glass rounded-2xl p-6 flex flex-col gap-4 h-full"
           >
@@ -114,6 +123,7 @@ export default function Contact() {
               <label className="text-gray-500 text-xs font-mono">Name</label>
               <input
                 type="text"
+                name="from_name"
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -126,6 +136,7 @@ export default function Contact() {
               <label className="text-gray-500 text-xs font-mono">Email</label>
               <input
                 type="email"
+                name="from_email"
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -137,6 +148,7 @@ export default function Contact() {
             <div className="flex flex-col gap-1 flex-1">
               <label className="text-gray-500 text-xs font-mono">Message</label>
               <textarea
+                name="message"
                 required
                 rows={4}
                 value={form.message}
@@ -146,18 +158,27 @@ export default function Contact() {
               />
             </div>
 
+            {/* Status messages */}
+            {status === 'success' && (
+              <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan/10 border border-cyan/20 text-cyan text-sm">
+                <Check size={15} /> Message sent! I'll get back to you soon.
+              </div>
+            )}
+            {status === 'error' && (
+              <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                <AlertCircle size={15} /> Something went wrong. Please try again.
+              </div>
+            )}
+
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-dark to-indigo text-white font-semibold hover:opacity-90 hover:scale-[1.02] transition-all duration-200"
+              disabled={status === 'loading'}
+              className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-dark to-indigo text-white font-semibold hover:opacity-90 hover:scale-[1.02] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100"
             >
-              {sent ? (
-                <>
-                  <Check size={16} /> Message Sent!
-                </>
+              {status === 'loading' ? (
+                <><Loader2 size={16} className="animate-spin" /> Sending...</>
               ) : (
-                <>
-                  <Send size={16} /> Send Message
-                </>
+                <><Send size={16} /> Send Message</>
               )}
             </button>
           </form>
